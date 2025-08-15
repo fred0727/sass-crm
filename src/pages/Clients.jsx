@@ -261,14 +261,48 @@ const ClientCard = ({ client, onEdit, onDelete }) => (
 
 // Componente principal de Clientes
 const Clients = () => {
-  const { data, addClient, updateClient, deleteClient, searchClients } = useCRMData();
+  const { data, loading, error, addClient, updateClient, deleteClient, searchClients } = useCRMData();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
 
+  // Debug: log para verificar los datos
+  console.log('Clients component - data:', data);
+  console.log('Clients component - loading:', loading);
+  console.log('Clients component - error:', error);
+
+  // Mostrar estado de carga
+  if (loading) {
+    return (
+      <Layout currentPage="clients">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Mostrar estado de error
+  if (error) {
+    return (
+      <Layout currentPage="clients">
+        <div className="text-center py-12">
+          <div className="text-red-600 mb-4">Error: {error}</div>
+          <button 
+            onClick={() => window.location.reload()}
+            className="btn-primary"
+          >
+            Recargar página
+          </button>
+        </div>
+      </Layout>
+    );
+  }
+
   // Obtener clientes filtrados
   const filteredClients = searchClients(searchTerm, statusFilter);
+  console.log('Clients component - filteredClients:', filteredClients);
 
   const handleSaveClient = (clientData) => {
     if (editingClient) {

@@ -8,6 +8,19 @@ import Invoices from './pages/Invoices';
 // Componente para manejar el routing simple
 const AppRouter = () => {
   const { isAuthenticated, loading } = useAuth();
+  const [currentHash, setCurrentHash] = React.useState(
+    window.location.hash.slice(1) || '/'
+  );
+  
+  // Escuchar cambios en el hash
+  React.useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentHash(window.location.hash.slice(1) || '/');
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
   
   if (loading) {
     return (
@@ -22,8 +35,6 @@ const AppRouter = () => {
   }
 
   // Routing simple basado en hash
-  const currentHash = window.location.hash.slice(1) || '/';
-  
   switch (currentHash) {
     case '/':
       return <Dashboard />;
@@ -38,17 +49,6 @@ const AppRouter = () => {
 
 // Componente principal de la aplicación
 function App() {
-  // Escuchar cambios en el hash para actualizar la página
-  React.useEffect(() => {
-    const handleHashChange = () => {
-      // Forzar re-render cuando cambie el hash
-      window.location.reload = window.location.reload;
-    };
-
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
   return (
     <AuthProvider>
       <div className="App">

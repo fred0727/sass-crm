@@ -15,8 +15,11 @@ export const useCRMData = () => {
   useEffect(() => {
     const loadData = async () => {
       try {
+        console.log('useCRMData - Cargando datos...');
         const response = await fetch('/data.json');
+        console.log('useCRMData - Response status:', response.status);
         const jsonData = await response.json();
+        console.log('useCRMData - Datos cargados:', jsonData);
         
         setData({
           clients: jsonData.clients || [],
@@ -24,11 +27,13 @@ export const useCRMData = () => {
           dashboardStats: jsonData.dashboard_stats || {},
           users: jsonData.users || []
         });
+        console.log('useCRMData - Estado actualizado con datos');
       } catch (err) {
+        console.error('useCRMData - Error loading data:', err);
         setError('Error al cargar los datos');
-        console.error('Error loading data:', err);
       } finally {
         setLoading(false);
+        console.log('useCRMData - Loading finalizado');
       }
     };
 
@@ -104,13 +109,13 @@ export const useCRMData = () => {
 
   // Función para filtrar clientes
   const searchClients = (searchTerm, statusFilter = 'all') => {
-    let filtered = data.clients;
+    let filtered = data.clients || [];
 
     if (searchTerm) {
       filtered = filtered.filter(client =>
-        client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        client.company.toLowerCase().includes(searchTerm.toLowerCase())
+        client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.company?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -123,12 +128,12 @@ export const useCRMData = () => {
 
   // Función para filtrar facturas
   const searchInvoices = (searchTerm, statusFilter = 'all') => {
-    let filtered = data.invoices;
+    let filtered = data.invoices || [];
 
     if (searchTerm) {
       filtered = filtered.filter(invoice =>
-        invoice.invoice_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        invoice.description.toLowerCase().includes(searchTerm.toLowerCase())
+        invoice.invoice_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        invoice.description?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
