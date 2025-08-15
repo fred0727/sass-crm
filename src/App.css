@@ -1,0 +1,32 @@
+/* Estilos específicos de la aplicación CRM */
+.App {
+  min-height: 100vh;
+}
+
+/* Animaciones personalizadas */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Utilidades para el scroll suave */
+.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Estilos para impresión */
+@media print {
+  .no-print {
+    display: none;
+  }
+}

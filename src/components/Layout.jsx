@@ -1,0 +1,162 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { 
+  LayoutDashboard, 
+  Users, 
+  FileText, 
+  Menu, 
+  X, 
+  LogOut,
+  Settings
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+
+// Layout principal de la aplicación con sidebar navegable
+const Layout = ({ children, currentPage }) => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+
+  // Elementos de navegación del sidebar
+  const navigationItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '#/' },
+    { id: 'clients', label: 'Clientes', icon: Users, href: '#/clients' },
+    { id: 'invoices', label: 'Facturas', icon: FileText, href: '#/invoices' },
+  ];
+
+  const handleLogout = () => {
+    logout();
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <motion.aside 
+        className={`${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}
+        initial={{ x: -100 }}
+        animate={{ x: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div className="flex flex-col h-full">
+          {/* Logo y título */}
+          <div className="flex items-center justify-between p-6 border-b border-gray-200">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">CRM</span>
+              </div>
+              <h1 className="text-xl font-bold text-gray-900">SaaS CRM</h1>
+            </div>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-600"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Navegación */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            {navigationItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentPage === item.id;
+              
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-primary-50 text-primary-700 border-r-2 border-primary-600'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
+                >
+                  <Icon size={20} />
+                  <span className="font-medium">{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Usuario y configuración */}
+          <div className="p-4 border-t border-gray-200">
+            <div className="flex items-center space-x-3 p-3 rounded-lg bg-gray-50">
+              <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                <span className="text-primary-600 font-medium text-sm">
+                  {user?.name?.charAt(0)?.toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-900 truncate">
+                  {user?.name}
+                </p>
+                <p className="text-xs text-gray-500 truncate">
+                  {user?.email}
+                </p>
+              </div>
+            </div>
+            
+            <div className="mt-3 space-y-1">
+              <button className="flex items-center space-x-3 w-full px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md transition-colors duration-200">
+                <Settings size={16} />
+                <span>Configuración</span>
+              </button>
+              <button 
+                onClick={handleLogout}
+                className="flex items-center space-x-3 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors duration-200"
+              >
+                <LogOut size={16} />
+                <span>Cerrar Sesión</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </motion.aside>
+
+      {/* Overlay para móvil */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-gray-600 bg-opacity-75 lg:hidden z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Contenido principal */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-600"
+            >
+              <Menu size={20} />
+            </button>
+            
+            <div className="flex items-center space-x-4">
+              <div className="hidden md:block">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  {navigationItems.find(item => item.id === currentPage)?.label || 'Dashboard'}
+                </h2>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Contenido de la página */}
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="p-6"
+          >
+            {children}
+          </motion.div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default Layout;
