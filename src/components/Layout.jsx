@@ -27,16 +27,18 @@ const Layout = ({ children, currentPage }) => {
     logout();
   };
 
+  const handleNavClick = () => {
+    // Cerrar el sidebar en mobile
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
-      <motion.aside 
+      <aside 
         className={`${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0`}
-        initial={{ x: -100 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.3 }}
       >
         <div className="flex flex-col h-full">
           {/* Logo y título */}
@@ -60,11 +62,11 @@ const Layout = ({ children, currentPage }) => {
             {navigationItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentPage === item.id;
-              
               return (
                 <a
                   key={item.id}
                   href={item.href}
+                  onClick={handleNavClick}
                   className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 ${
                     isActive
                       ? 'bg-primary-50 text-primary-700 border-r-2 border-primary-600'
@@ -111,7 +113,7 @@ const Layout = ({ children, currentPage }) => {
             </div>
           </div>
         </div>
-      </motion.aside>
+      </aside>
 
       {/* Overlay para móvil */}
       {sidebarOpen && (
